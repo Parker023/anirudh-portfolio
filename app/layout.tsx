@@ -13,12 +13,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
-  title: "Anirudh | Backend Engineer",
-  description: "Portfolio of Anirudh - Java, Spring Boot, Microservices Developer",
+export const metadata: Metadata = {
+  metadataBase: new URL("https://anirudh-portfolio-henna.vercel.app"),
+  title: "Shanmukha Anirudh — Backend Engineer",
+  description: "Backend software engineer building dependable distributed systems, high-performance services, and thoughtful AI products.",
   openGraph: {
-    title: "Anirudh Portfolio",
-    description: "Backend Engineer specializing in Spring Boot and Microservices",
+    title: "Shanmukha Anirudh — Backend Engineer",
+    description: "Backend engineer focused on distributed systems, architecture, and performance.",
     url: "https://anirudh-portfolio-henna.vercel.app/",
     siteName: "Anirudh Portfolio",
     images: [
@@ -37,8 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-  <html lang="en" className="light">
-      <body className="bg-gradient-to-b from-gray-50 to-gray-100 dark:from-black dark:to-gray-900 text-gray-900 dark:text-white">
+  <html lang="en">
+      <body className={`${geistSans.variable} ${geistMono.variable}`}>
          <Navbar />  
         {children}
       </body>

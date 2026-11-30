@@ -1,63 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 export default function ContactForm() {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
-        const form = e.currentTarget;
-        const formData = new FormData(form);
+    try {
+      setLoading(true);
+      setError("");
+      setSuccess(false);
 
-        const data = {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: formData.get("name"),
           email: formData.get("email"),
           message: formData.get("message"),
-        };
+        }),
+      });
 
-        try {
-          setLoading(true);
-          setError("");
-          setSuccess(false);
+      if (!response.ok) throw new Error("Message could not be sent. Please email me directly.");
 
-          const res = await fetch("/api/contact", {
-            method: "POST",
-            body: JSON.stringify(data),
-          });
+      setSuccess(true);
+      form.reset();
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
-          if (!res.ok) throw new Error("Failed");
-
-          setSuccess(true);
-          form.reset();
-
-          setTimeout(() => setSuccess(false), 3000);
-        } catch (err: any) {
-          setError(err.message);
-        } finally {
-          setLoading(false);
-        }
-      }}
-      className="flex flex-col gap-4 max-w-md"
-    >
-      <input name="name" placeholder="Your Name" className="border p-3 rounded" />
-      <input name="email" placeholder="Your Email" className="border p-3 rounded" />
-      <textarea name="message" placeholder="Your Message" className="border p-3 rounded" />
-
-      <button
-        disabled={loading}
-        className="bg-black text-white px-5 py-2 rounded-lg hover:scale-105 active:scale-95 transition"
-      >
-        {loading ? "Sending..." : "Send Message"}
-      </button>
-
-      {success && <p className="text-green-600">✅ Message sent!</p>}
-      {error && <p className="text-red-600">❌ {error}</p>}
+  return (
+    <form onSubmit={handleSubmit} className="contact-form">
+      <input name="name" placeholder="Your name" aria-label="Your name" autoComplete="name" required />
+      <input name="email" type="email" placeholder="Your email" aria-label="Your email" autoComplete="email" required />
+      <textarea name="message" placeholder="What are you working on?" aria-label="Message" required />
+      <button type="submit" disabled={loading}>{loading ? "Sending…" : "Send message →"}</button>
+      {success && <p className="form-success" role="status">Message sent. Thanks for reaching out!</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
     </form>
   );
 }
